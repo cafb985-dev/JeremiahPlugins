@@ -1,9 +1,22 @@
-
 {
   "schema": 1,
   "name": "JeremiahPlugins",
   "description": "Official repository for Jeremiah plugins and ExteraGram customizations.",
   "author": "Jeremiah plugins ♱",
   "homepage": "https://github.com/cafb985-dev/JeremiahPlugins",
-  "plugins": []
+  "plugins": [
+    {
+      "id": "jeremiah_empty_chats_fix",
+      "name": "Jeremiah Empty Chats Fix",
+      "description": "Diagnostic plugin for empty chat folder support.",
+      "author": "Jeremiah plugins ♱",
+      "version": "0.1.0",
+      "icon": "exteraPlugins/1",
+      "app_version": ">=12.5.1",
+      "category": "chats",
+      "file": "jeremiah_empty_chats_fix.plugin",
+      "sha256": "84128115f4049b7566a85fa2da7b0e594ed86208105fd16b4a4a6b53c170aa00",
+      "size": 614
+    }
+  ]
 }
