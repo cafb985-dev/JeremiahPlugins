@@ -1,0 +1,20 @@
+from base_plugin import BasePlugin
+
+__id__ = "jeremiah_empty_chats_fix"
+__name__ = "Jeremiah Empty Chats Fix"
+__description__ = "Diagnostic plugin for empty chat folder support."
+__author__ = "Jeremiah plugins ♱"
+__version__ = "0.1.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=12.5.1"
+__category__ = "chats"
+
+
+class JeremiahEmptyChatsFix(BasePlugin):
+
+    def on_plugin_load(self):
+        self.logger.info("Jeremiah Empty Chats Fix loaded successfully")
+        self.logger.info("Diagnostic mode is active")
+
+    def on_plugin_unload(self):
+        self.logger.info("Jeremiah Empty Chats Fix unloaded")
