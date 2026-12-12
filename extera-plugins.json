@@ -8,15 +8,15 @@
     {
       "id": "jeremiah_empty_chats_fix",
       "name": "Jeremiah Empty Chats Fix",
-      "description": "Diagnostic plugin for empty chat folder support.",
+      "description": "Runtime diagnostics for empty chat folders.",
       "author": "Jeremiah plugins ♱",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "icon": "exteraPlugins/1",
-      "app_version": ">=12.5.1",
+      "app_version": ">=13.1.1",
       "category": "chats",
       "file": "jeremiah_empty_chats_fix.plugin",
-      "sha256": "84128115f4049b7566a85fa2da7b0e594ed86208105fd16b4a4a6b53c170aa00",
-      "size": 614
+      "sha256": "506e3626ef57c3075fe4f60834c0eadf133e3ccb767266d0852e5c3478f09658",
+      "size": 1483
     }
   ]
 }
