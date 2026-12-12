@@ -1,11 +1,12 @@
 from base_plugin import BasePlugin
 from hook_utils import get_method
+from ui.settings import Header, Text, Divider
 
 __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
-__description__ = "Runtime diagnostics for empty chat folders."
+__description__ = "Diagnostic panel for empty chat folders."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=13.1.1"
 __category__ = "chats"
@@ -14,37 +15,56 @@ __category__ = "chats"
 class JeremiahEmptyChatsFix(BasePlugin):
 
     def on_plugin_load(self):
-        self.logger.info("Diagnostic 0.2.0 started")
-
         targets = [
             (
                 "org.telegram.ui.DialogsActivity",
                 "getDialogsArray",
-                ("int", "int", "int", "boolean")
+                ("int", "int", "int", "boolean"),
+                "diag_dialogs"
             ),
             (
                 "org.telegram.messenger.MessagesController",
                 "getDialogs",
-                ("int",)
+                ("int",),
+                "diag_controller"
             )
         ]
 
-        for class_name, method_name, params in targets:
+        for class_name, method_name, params, key in targets:
             try:
-                method = get_method(class_name, method_name, *params)
-                status = "FOUND" if method is not None else "NOT FOUND"
-                self.logger.info(
-                    "%s.%s: %s",
+                method = get_method(
                     class_name,
                     method_name,
-                    status
-                )
-            except Exception:
-                self.logger.exception(
-                    "Failed checking %s.%s",
-                    class_name,
-                    method_name
+                    *params
                 )
 
-    def on_plugin_unload(self):
-        self.logger.info("Diagnostic unloaded")
+                status = "FOUND" if method is not None else "NOT FOUND"
+
+            except Exception as error:
+                status = "ERROR: " + type(error).__name__ + ": " + str(error)
+
+            self.set_setting(key, status)
+
+    def create_settings(self):
+        return [
+            Header(text="Jeremiah Empty Chats Fix"),
+            Text(
+                text="DialogsActivity",
+                subtext=self.get_setting(
+                    "diag_dialogs",
+                    "Not tested"
+                )
+            ),
+            Text(
+                text="MessagesController",
+                subtext=self.get_setting(
+                    "diag_controller",
+                    "Not tested"
+                )
+            ),
+            Divider(),
+            Text(
+                text="Diagnostic Mode",
+                subtext="No chat or folder changes are made."
+            )
+        ]
