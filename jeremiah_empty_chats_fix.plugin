@@ -1,20 +1,50 @@
 from base_plugin import BasePlugin
+from hook_utils import get_method
 
 __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
-__description__ = "Diagnostic plugin for empty chat folder support."
+__description__ = "Runtime diagnostics for empty chat folders."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __icon__ = "exteraPlugins/1"
-__app_version__ = ">=12.5.1"
+__app_version__ = ">=13.1.1"
 __category__ = "chats"
 
 
 class JeremiahEmptyChatsFix(BasePlugin):
 
     def on_plugin_load(self):
-        self.logger.info("Jeremiah Empty Chats Fix loaded successfully")
-        self.logger.info("Diagnostic mode is active")
+        self.logger.info("Diagnostic 0.2.0 started")
+
+        targets = [
+            (
+                "org.telegram.ui.DialogsActivity",
+                "getDialogsArray",
+                ("int", "int", "int", "boolean")
+            ),
+            (
+                "org.telegram.messenger.MessagesController",
+                "getDialogs",
+                ("int",)
+            )
+        ]
+
+        for class_name, method_name, params in targets:
+            try:
+                method = get_method(class_name, method_name, *params)
+                status = "FOUND" if method is not None else "NOT FOUND"
+                self.logger.info(
+                    "%s.%s: %s",
+                    class_name,
+                    method_name,
+                    status
+                )
+            except Exception:
+                self.logger.exception(
+                    "Failed checking %s.%s",
+                    class_name,
+                    method_name
+                )
 
     def on_plugin_unload(self):
-        self.logger.info("Jeremiah Empty Chats Fix unloaded")
+        self.logger.info("Diagnostic unloaded")
