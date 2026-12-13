@@ -8,15 +8,15 @@
     {
       "id": "jeremiah_empty_chats_fix",
       "name": "Jeremiah Empty Chats Fix",
-      "description": "Filtered contacts controller diagnostics.",
+      "description": "Categorized contacts controller diagnostics.",
       "author": "Jeremiah plugins ♱",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "icon": "exteraPlugins/1",
       "app_version": ">=13.1.1",
       "category": "chats",
       "file": "jeremiah_empty_chats_fix.plugin",
-      "sha256": "94e5bfb30a3c4ce7585b330923d5db03c554d5ee066ef88931f2c347fe1a34c4",
-      "size": 2853
+      "sha256": "d8699acffa80d5d2fe87df3db02e83d3e443a918b7ba9da317c309ec3a5afd3d",
+      "size": 4118
     }
   ]
 }
