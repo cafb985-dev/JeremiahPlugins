@@ -1,11 +1,12 @@
 from base_plugin import BasePlugin
 from ui.settings import Header, Text, Divider
+from android_utils import copy_to_clipboard
 
 __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
 __description__ = "Focused dialog and folder diagnostics."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.4.7"
+__version__ = "0.4.8"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=13.1.1"
 __category__ = "chats"
@@ -53,6 +54,16 @@ class JeremiahEmptyChatsFix(BasePlugin):
                 type(error).__name__ + ": " + str(error)
             )
 
+    def _copy_all_methods(self, view=None):
+        methods = self.get_setting("methods", "")
+        if methods.strip():
+            copy_to_clipboard(methods)
+        else:
+            copy_to_clipboard("No methods available")
+
+    def _copy_one_method(self, view, name):
+        copy_to_clipboard(name)
+
     def create_settings(self):
         items = [
             Header(text="MessagesController Diagnostics"),
@@ -60,7 +71,9 @@ class JeremiahEmptyChatsFix(BasePlugin):
             Divider(),
             Text(text="Controller class", subtext=self.get_setting("class", "")),
             Divider(),
-            Header(text="Relevant Methods")
+            Header(text="Relevant Methods"),
+            Text(text="Copy All Methods", on_click=self._copy_all_methods),
+            Divider()
         ]
 
         methods = self.get_setting("methods", "")
@@ -68,7 +81,7 @@ class JeremiahEmptyChatsFix(BasePlugin):
 
         if names:
             for name in names:
-                items.append(Text(text=name))
+                items.append(Text(text=name, on_click=lambda view, value=name: self._copy_one_method(view, value)))
         else:
             items.append(Text(text="No matching methods"))
 
