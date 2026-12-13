@@ -3,9 +3,9 @@ from ui.settings import Header, Text, Divider
 
 __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
-__description__ = "Safe contacts controller diagnostics."
+__description__ = "Full contacts controller method diagnostics."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=13.1.1"
 __category__ = "chats"
@@ -24,46 +24,30 @@ class JeremiahEmptyChatsFix(BasePlugin):
             controller = get_contacts_controller()
 
             if controller is None:
-                self.set_setting("contacts_status", "Controller returned None")
+                self.set_setting(
+                    "contacts_status",
+                    "Controller returned None"
+                )
                 return
 
-            try:
-                class_name = str(controller.getClass().getName())
-                self.set_setting("contacts_class", class_name)
-            except Exception as error:
-                self.set_setting(
-                    "contacts_class",
-                    "CLASS ERROR: " + str(error)
-                )
+            class_name = str(controller.getClass().getName())
+            self.set_setting("contacts_class", class_name)
 
-            try:
-                methods = controller.getClass().getMethods()
-                found = []
+            methods = controller.getClass().getMethods()
+            names = sorted(set(
+                str(method.getName()) for method in methods
+            ))
 
-                for method in methods:
-                    name = str(method.getName())
+            self.set_setting(
+                "contacts_methods",
+                "Total public methods: " + str(len(names))
+                + "\n\n" + "\n".join(names[:150])
+            )
 
-                    if any(
-                        word in name.lower()
-                        for word in ("contact", "user", "phonebook")
-                    ):
-                        found.append(name)
-
-                found = sorted(set(found))
-
-                self.set_setting(
-                    "contacts_methods",
-                    "\n".join(found[:40])
-                    if found else "No matching methods found"
-                )
-
-            except Exception as error:
-                self.set_setting(
-                    "contacts_methods",
-                    "REFLECTION ERROR: " + str(error)
-                )
-
-            self.set_setting("contacts_status", "Diagnostic completed")
+            self.set_setting(
+                "contacts_status",
+                "Diagnostic completed"
+            )
 
         except Exception as error:
             self.set_setting(
@@ -85,12 +69,12 @@ class JeremiahEmptyChatsFix(BasePlugin):
             ),
             Divider(),
             Text(
-                text="Available methods",
+                text="All public methods",
                 subtext=self.get_setting("contacts_methods", "Not tested")
             ),
             Divider(),
             Text(
                 text="Diagnostic mode",
-                subtext="Read-only. No chats or contacts are modified."
+                subtext="Read-only reflection. No contacts are modified."
             )
         ]
