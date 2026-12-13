@@ -3,9 +3,9 @@ from ui.settings import Header, Text, Divider
 
 __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
-__description__ = "Filtered contacts controller diagnostics."
+__description__ = "Categorized contacts controller diagnostics."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.4.3"
+__version__ = "0.4.4"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=13.1.1"
 __category__ = "chats"
@@ -15,8 +15,10 @@ class JeremiahEmptyChatsFix(BasePlugin):
 
     def on_plugin_load(self):
         self.set_setting("contacts_class", "Not tested")
-        self.set_setting("contacts_methods", "Not tested")
         self.set_setting("contacts_status", "Starting diagnostics")
+
+        for key in ("contact", "user", "phone", "loading", "search"):
+            self.set_setting("methods_" + key, "")
 
         try:
             from client_utils import get_contacts_controller
@@ -34,31 +36,44 @@ class JeremiahEmptyChatsFix(BasePlugin):
             self.set_setting("contacts_class", class_name)
 
             methods = controller.getClass().getMethods()
+            categories = {
+                "contact": [],
+                "user": [],
+                "phone": [],
+                "loading": [],
+                "search": []
+            }
 
-            keywords = (
-                "contact", "user", "phone", "load",
-                "search", "sync", "import", "get"
-            )
+            for method in methods:
+                name = str(method.getName())
+                lower = name.lower()
 
-            matches = sorted(set(
-                str(method.getName())
-                for method in methods
-                if any(
-                    keyword in str(method.getName()).lower()
-                    for keyword in keywords
+                if "contact" in lower:
+                    categories["contact"].append(name)
+                elif "user" in lower:
+                    categories["user"].append(name)
+                elif "phone" in lower:
+                    categories["phone"].append(name)
+                elif any(word in lower for word in (
+                    "load", "sync", "import"
+                )):
+                    categories["loading"].append(name)
+                elif any(word in lower for word in (
+                    "search", "get"
+                )):
+                    categories["search"].append(name)
+
+            for key, names in categories.items():
+                unique_names = sorted(set(names))
+                self.set_setting(
+                    "methods_" + key,
+                    "\n".join(unique_names)
                 )
-            ))
 
-            output = (
-                "Matching methods: " + str(len(matches))
-                + "\n\n"
-                + ("\n".join(matches) if matches else "No matches found")
-            )
-
-            self.set_setting("contacts_methods", output)
+            total = sum(len(set(v)) for v in categories.values())
             self.set_setting(
                 "contacts_status",
-                "Diagnostic completed"
+                "Diagnostic completed. Categorized methods: " + str(total)
             )
 
         except Exception as error:
@@ -68,7 +83,7 @@ class JeremiahEmptyChatsFix(BasePlugin):
             )
 
     def create_settings(self):
-        return [
+        items = [
             Header(text="Contacts Controller Diagnostics"),
             Text(
                 text="Status",
@@ -79,14 +94,36 @@ class JeremiahEmptyChatsFix(BasePlugin):
                 text="Controller class",
                 subtext=self.get_setting("contacts_class", "Not tested")
             ),
-            Divider(),
-            Text(
-                text="Filtered methods",
-                subtext=self.get_setting("contacts_methods", "Not tested")
-            ),
-            Divider(),
+            Divider()
+        ]
+
+        groups = [
+            ("contact", "Contact Methods"),
+            ("user", "User Methods"),
+            ("phone", "Phone Methods"),
+            ("loading", "Loading and Sync Methods"),
+            ("search", "Search and Get Methods")
+        ]
+
+        for key, title in groups:
+            names = self.get_setting("methods_" + key, "")
+            methods = [name for name in names.splitlines() if name]
+
+            items.append(Header(text=title + " (" + str(len(methods)) + ")"))
+
+            if methods:
+                for name in methods:
+                    items.append(Text(text=name))
+            else:
+                items.append(Text(text="No matching methods"))
+
+            items.append(Divider())
+
+        items.append(
             Text(
                 text="Diagnostic mode",
                 subtext="Read-only reflection. No contacts or chats are modified."
             )
-        ]
+        )
+
+        return items
