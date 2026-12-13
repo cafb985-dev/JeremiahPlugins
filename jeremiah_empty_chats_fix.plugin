@@ -3,9 +3,9 @@ from ui.settings import Header, Text, Divider
 
 __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
-__description__ = "Full contacts controller method diagnostics."
+__description__ = "Filtered contacts controller diagnostics."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.4.2"
+__version__ = "0.4.3"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=13.1.1"
 __category__ = "chats"
@@ -34,16 +34,28 @@ class JeremiahEmptyChatsFix(BasePlugin):
             self.set_setting("contacts_class", class_name)
 
             methods = controller.getClass().getMethods()
-            names = sorted(set(
-                str(method.getName()) for method in methods
-            ))
 
-            self.set_setting(
-                "contacts_methods",
-                "Total public methods: " + str(len(names))
-                + "\n\n" + "\n".join(names[:150])
+            keywords = (
+                "contact", "user", "phone", "load",
+                "search", "sync", "import", "get"
             )
 
+            matches = sorted(set(
+                str(method.getName())
+                for method in methods
+                if any(
+                    keyword in str(method.getName()).lower()
+                    for keyword in keywords
+                )
+            ))
+
+            output = (
+                "Matching methods: " + str(len(matches))
+                + "\n\n"
+                + ("\n".join(matches) if matches else "No matches found")
+            )
+
+            self.set_setting("contacts_methods", output)
             self.set_setting(
                 "contacts_status",
                 "Diagnostic completed"
@@ -69,12 +81,12 @@ class JeremiahEmptyChatsFix(BasePlugin):
             ),
             Divider(),
             Text(
-                text="All public methods",
+                text="Filtered methods",
                 subtext=self.get_setting("contacts_methods", "Not tested")
             ),
             Divider(),
             Text(
                 text="Diagnostic mode",
-                subtext="Read-only reflection. No contacts are modified."
+                subtext="Read-only reflection. No contacts or chats are modified."
             )
         ]
