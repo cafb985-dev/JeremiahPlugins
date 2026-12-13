@@ -8,15 +8,15 @@
     {
       "id": "jeremiah_empty_chats_fix",
       "name": "Jeremiah Empty Chats Fix",
-      "description": "Focused dialog and folder diagnostics.",
+      "description": "Readable dialog and folder method diagnostics.",
       "author": "Jeremiah plugins ♱",
-      "version": "0.4.6",
+      "version": "0.4.7",
       "icon": "exteraPlugins/1",
       "app_version": ">=13.1.1",
       "category": "chats",
       "file": "jeremiah_empty_chats_fix.plugin",
-      "sha256": "2738e1b66b79e3b2f288aa30b810089266752620a48de3e5a14dd486a7a824f5",
-      "size": 2461
+      "sha256": "cab9eefcc2150eeaa5baadceadb0d5e717c01e16a6fa78694349f1855b0cbfbe",
+      "size": 2436
     }
   ]
 }

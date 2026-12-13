@@ -5,7 +5,7 @@ __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
 __description__ = "Focused dialog and folder diagnostics."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.4.6"
+__version__ = "0.4.7"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=13.1.1"
 __category__ = "chats"
@@ -35,7 +35,7 @@ class JeremiahEmptyChatsFix(BasePlugin):
                 name = str(method.getName())
                 if any(word in name.lower() for word in keywords):
                     try:
-                        signature = str(method.toGenericString())
+                        signature = name
                     except Exception:
                         signature = name
                     found.append(signature)
