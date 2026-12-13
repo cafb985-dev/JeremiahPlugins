@@ -1,12 +1,11 @@
 from base_plugin import BasePlugin
-from hook_utils import get_method
 from ui.settings import Header, Text, Divider
 
 __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
-__description__ = "Diagnostic panel for empty chat folders."
+__description__ = "Safe contacts controller diagnostics."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.3.0"
+__version__ = "0.4.1"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=13.1.1"
 __category__ = "chats"
@@ -15,56 +14,83 @@ __category__ = "chats"
 class JeremiahEmptyChatsFix(BasePlugin):
 
     def on_plugin_load(self):
-        targets = [
-            (
-                "org.telegram.ui.DialogsActivity",
-                "getDialogsArray",
-                ("int", "int", "int", "boolean"),
-                "diag_dialogs"
-            ),
-            (
-                "org.telegram.messenger.MessagesController",
-                "getDialogs",
-                ("int",),
-                "diag_controller"
-            )
-        ]
+        self.set_setting("contacts_class", "Not tested")
+        self.set_setting("contacts_methods", "Not tested")
+        self.set_setting("contacts_status", "Starting diagnostics")
 
-        for class_name, method_name, params, key in targets:
+        try:
+            from client_utils import get_contacts_controller
+
+            controller = get_contacts_controller()
+
+            if controller is None:
+                self.set_setting("contacts_status", "Controller returned None")
+                return
+
             try:
-                method = get_method(
-                    class_name,
-                    method_name,
-                    *params
+                class_name = str(controller.getClass().getName())
+                self.set_setting("contacts_class", class_name)
+            except Exception as error:
+                self.set_setting(
+                    "contacts_class",
+                    "CLASS ERROR: " + str(error)
                 )
 
-                status = "FOUND" if method is not None else "NOT FOUND"
+            try:
+                methods = controller.getClass().getMethods()
+                found = []
+
+                for method in methods:
+                    name = str(method.getName())
+
+                    if any(
+                        word in name.lower()
+                        for word in ("contact", "user", "phonebook")
+                    ):
+                        found.append(name)
+
+                found = sorted(set(found))
+
+                self.set_setting(
+                    "contacts_methods",
+                    "\n".join(found[:40])
+                    if found else "No matching methods found"
+                )
 
             except Exception as error:
-                status = "ERROR: " + type(error).__name__ + ": " + str(error)
+                self.set_setting(
+                    "contacts_methods",
+                    "REFLECTION ERROR: " + str(error)
+                )
 
-            self.set_setting(key, status)
+            self.set_setting("contacts_status", "Diagnostic completed")
+
+        except Exception as error:
+            self.set_setting(
+                "contacts_status",
+                type(error).__name__ + ": " + str(error)
+            )
 
     def create_settings(self):
         return [
-            Header(text="Jeremiah Empty Chats Fix"),
+            Header(text="Contacts Controller Diagnostics"),
             Text(
-                text="DialogsActivity",
-                subtext=self.get_setting(
-                    "diag_dialogs",
-                    "Not tested"
-                )
-            ),
-            Text(
-                text="MessagesController",
-                subtext=self.get_setting(
-                    "diag_controller",
-                    "Not tested"
-                )
+                text="Status",
+                subtext=self.get_setting("contacts_status", "Not tested")
             ),
             Divider(),
             Text(
-                text="Diagnostic Mode",
-                subtext="No chat or folder changes are made."
+                text="Controller class",
+                subtext=self.get_setting("contacts_class", "Not tested")
+            ),
+            Divider(),
+            Text(
+                text="Available methods",
+                subtext=self.get_setting("contacts_methods", "Not tested")
+            ),
+            Divider(),
+            Text(
+                text="Diagnostic mode",
+                subtext="Read-only. No chats or contacts are modified."
             )
         ]

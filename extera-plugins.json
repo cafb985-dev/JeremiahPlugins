@@ -8,15 +8,15 @@
     {
       "id": "jeremiah_empty_chats_fix",
       "name": "Jeremiah Empty Chats Fix",
-      "description": "Diagnostic panel for empty chat folders.",
+      "description": "Read-only contacts controller diagnostics.",
       "author": "Jeremiah plugins ♱",
-      "version": "0.3.0",
+      "version": "0.4.1",
       "icon": "exteraPlugins/1",
       "app_version": ">=13.1.1",
       "category": "chats",
       "file": "jeremiah_empty_chats_fix.plugin",
-      "sha256": "2e2aaec0d7d18d0bbaa238eaa83f9c967f2b088f23689d312706a917fc59f217",
-      "size": 2009
+      "sha256": "153d8aa2b40b9c384d13205304e795fe0eea8dcf8ca2a69fd866fea3cd7dedca",
+      "size": 3045
     }
   ]
 }
