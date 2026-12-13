@@ -3,9 +3,9 @@ from ui.settings import Header, Text, Divider
 
 __id__ = "jeremiah_empty_chats_fix"
 __name__ = "Jeremiah Empty Chats Fix"
-__description__ = "Categorized contacts controller diagnostics."
+__description__ = "MessagesController dialog diagnostics."
 __author__ = "Jeremiah plugins ♱"
-__version__ = "0.4.4"
+__version__ = "0.4.5"
 __icon__ = "exteraPlugins/1"
 __app_version__ = ">=13.1.1"
 __category__ = "chats"
@@ -14,116 +14,65 @@ __category__ = "chats"
 class JeremiahEmptyChatsFix(BasePlugin):
 
     def on_plugin_load(self):
-        self.set_setting("contacts_class", "Not tested")
-        self.set_setting("contacts_status", "Starting diagnostics")
-
-        for key in ("contact", "user", "phone", "loading", "search"):
-            self.set_setting("methods_" + key, "")
+        self.set_setting("status", "Starting MessagesController diagnostics")
+        self.set_setting("class", "Not tested")
+        self.set_setting("methods", "")
 
         try:
-            from client_utils import get_contacts_controller
-
-            controller = get_contacts_controller()
+            from client_utils import get_messages_controller
+            controller = get_messages_controller()
 
             if controller is None:
-                self.set_setting(
-                    "contacts_status",
-                    "Controller returned None"
-                )
+                self.set_setting("status", "Controller returned None")
                 return
 
-            class_name = str(controller.getClass().getName())
-            self.set_setting("contacts_class", class_name)
+            self.set_setting("class", str(controller.getClass().getName()))
 
-            methods = controller.getClass().getMethods()
-            categories = {
-                "contact": [],
-                "user": [],
-                "phone": [],
-                "loading": [],
-                "search": []
-            }
+            keywords = (
+                "dialog", "chat", "folder", "filter",
+                "peer", "message", "load", "process", "update"
+            )
 
-            for method in methods:
+            found = []
+            for method in controller.getClass().getMethods():
                 name = str(method.getName())
-                lower = name.lower()
+                if any(word in name.lower() for word in keywords):
+                    try:
+                        signature = str(method.toGenericString())
+                    except Exception:
+                        signature = name
+                    found.append(signature)
 
-                if "contact" in lower:
-                    categories["contact"].append(name)
-                elif "user" in lower:
-                    categories["user"].append(name)
-                elif "phone" in lower:
-                    categories["phone"].append(name)
-                elif any(word in lower for word in (
-                    "load", "sync", "import"
-                )):
-                    categories["loading"].append(name)
-                elif any(word in lower for word in (
-                    "search", "get"
-                )):
-                    categories["search"].append(name)
-
-            for key, names in categories.items():
-                unique_names = sorted(set(names))
-                self.set_setting(
-                    "methods_" + key,
-                    "\n".join(unique_names)
-                )
-
-            total = sum(len(set(v)) for v in categories.values())
+            found = sorted(set(found))
+            self.set_setting("methods", "\n".join(found))
             self.set_setting(
-                "contacts_status",
-                "Diagnostic completed. Categorized methods: " + str(total)
+                "status",
+                "Completed. Relevant methods: " + str(len(found))
             )
 
         except Exception as error:
             self.set_setting(
-                "contacts_status",
+                "status",
                 type(error).__name__ + ": " + str(error)
             )
 
     def create_settings(self):
         items = [
-            Header(text="Contacts Controller Diagnostics"),
-            Text(
-                text="Status",
-                subtext=self.get_setting("contacts_status", "Not tested")
-            ),
+            Header(text="MessagesController Diagnostics"),
+            Text(text="Status", subtext=self.get_setting("status", "")),
             Divider(),
-            Text(
-                text="Controller class",
-                subtext=self.get_setting("contacts_class", "Not tested")
-            ),
-            Divider()
+            Text(text="Controller class", subtext=self.get_setting("class", "")),
+            Divider(),
+            Header(text="Relevant Methods")
         ]
 
-        groups = [
-            ("contact", "Contact Methods"),
-            ("user", "User Methods"),
-            ("phone", "Phone Methods"),
-            ("loading", "Loading and Sync Methods"),
-            ("search", "Search and Get Methods")
-        ]
+        methods = self.get_setting("methods", "")
+        names = [line for line in methods.splitlines() if line]
 
-        for key, title in groups:
-            names = self.get_setting("methods_" + key, "")
-            methods = [name for name in names.splitlines() if name]
-
-            items.append(Header(text=title + " (" + str(len(methods)) + ")"))
-
-            if methods:
-                for name in methods:
-                    items.append(Text(text=name))
-            else:
-                items.append(Text(text="No matching methods"))
-
-            items.append(Divider())
-
-        items.append(
-            Text(
-                text="Diagnostic mode",
-                subtext="Read-only reflection. No contacts or chats are modified."
-            )
-        )
+        if names:
+            for name in names:
+                items.append(Text(text=name))
+        else:
+            items.append(Text(text="No matching methods"))
 
         return items
